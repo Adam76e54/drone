@@ -3,9 +3,5 @@ target = "thumbv7em-none-eabihf"
 
 [target.thumbv7em-none-eabihf]
 rustflags = [
-  "-C", "link-arg=-Tlink.x",
+  "-C", "link-arg=-Tlink.x", # the linker script from cortex-m-rt, which includes our memory.x
 ]
-
-[unstable]
-build-std = ["core"]
-build-std-features = ["panic_immediate_abort"]

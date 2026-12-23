@@ -57,23 +57,37 @@ pub async fn flash_firmware(raw_firmware: PathBuf, port: ConnectionMode, stm32_c
     }
 }
 
+/// Cargo builds the firmware without a file extension, but STM32CubeProgrammer needs `.elf`.
+/// Copies the build next to itself with the extension added, replacing any older copy.
 fn attach_elf(raw_file: &Path) -> Result<PathBuf, String> {
-    if !raw_file.is_file() {
-        return Err(format!("Firmware artifact was not found at: {raw_file:?}"));
+    if raw_file.extension().is_some_and(|extension| extension == "elf") {
+        return Ok(raw_file.to_path_buf());
     }
 
     let elf_file = raw_file.with_extension("elf");
-
-    if !elf_file.exists() {
-        if !elf_file.is_file() {
-            return Err(format!("Expected .elf file is not a file: {elf_file:?}"));
-        }
-        return Ok(elf_file);
-    }
-
     fs::copy(raw_file, &elf_file)
         .map_err(|e| format!("Failed to create file with .elf artifact: {e}"))?;
 
     Ok(elf_file)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::attach_elf;
+    use std::fs;
+
+    #[test]
+    fn copies_a_fresh_build_and_replaces_a_stale_one() {
+        let folder = std::env::temp_dir().join(format!("attach_elf_{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let build = folder.join("drone_firmware");
+
+        for contents in ["first build", "second build"] {
+            fs::write(&build, contents).unwrap();
+            let elf = attach_elf(&build).unwrap();
+            assert_eq!(fs::read_to_string(&elf).unwrap(), contents);
+            assert_eq!(attach_elf(&elf).unwrap(), elf);
+        }
+        fs::remove_dir_all(&folder).unwrap();
+    }
+}

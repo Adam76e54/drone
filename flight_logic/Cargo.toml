@@ -1,0 +1,8 @@
+[package]
+name = "flight_logic"
+version = "0.1.0"
+edition = "2024"
+description = "Everything that needs no hardware, so it can be tested on a PC with `cargo test`"
+
+[dependencies]
+libm = "0.2"
