@@ -138,11 +138,6 @@ These pages are worth opening now:
 
 To see a complete PLL down to the silicon layout, look at [avsdpll_1v8](https://github.com/lakshmi-sathi/avsdpll_1v8), an open design that multiplies by 8. It has the same blocks as the diagram above.
 
-## Circuits in the later stages
+## Next
 
-| Stage | Circuit |
-| --- | --- |
-| 2. USB | Differential pairs, and why two wires beat one |
-| 3. Gyro | Vibrating masses, tiny capacitance changes, and the analog-to-digital converter |
-| 4. Motors | The three half-bridges that drive a brushless motor |
-| 5. Battery | Voltage dividers and current sensing |
+[Stage 1c](01c-the-crystal-circuit.md) analyses the crystal circuit component by component, and lists the circuits in the later stages.
