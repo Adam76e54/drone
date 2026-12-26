@@ -38,7 +38,7 @@ To save power, each part of the chip ignores you until its clock is switched on 
 | 3 | Raise the core voltage and slow the flash reads | Transistors switch faster at a higher voltage, and flash can't keep up with the CPU |
 | 4 | Start the PLL and move onto it | It multiplies the crystal's frequency up to 170 MHz |
 
-The PLL (phase-locked loop) is a control system, so it's your third interest hiding inside the first driver. An oscillator, the VCO, runs at a speed set by a voltage. Its output is divided by `n` and compared with a reference clock, and the phase error adjusts the voltage. When the error settles, the VCO runs at exactly `n` times the reference.
+The PLL (phase-locked loop) is a control system, so it's your third interest hiding inside the first driver. An oscillator, the VCO, runs at a speed set by a voltage. Its output is divided by `n` and compared with a reference clock, and the phase error adjusts the voltage. When the error settles, the VCO runs at exactly `n` times the reference. [Stage 1b](01b-inside-the-pll.md) goes inside that circuit.
 
 ### The first bit of concurrency
 
