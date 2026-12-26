@@ -1,4 +1,4 @@
-* The 8 MHz crystal and its load capacitors (lesson 1c)
+* The 8 MHz crystal and its load capacitors (stage 1, part 3)
 * Open in LTspice, press Run, then plot V(in)/V(out).
 
 * The capacitors you would solder on, one at each end of the crystal
