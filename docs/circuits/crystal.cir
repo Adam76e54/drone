@@ -1,0 +1,23 @@
+* The 8 MHz crystal and its load capacitors (lesson 1c)
+* Open in LTspice, press Run, then plot V(in)/V(out).
+
+* The capacitors you would solder on, one at each end of the crystal
+.param Cfit=12p
+* Estimated extra capacitance of the pin and board at each end
+.param Cstray=8p
+
+* The chip's inverting amplifier, replaced by an ideal source on OSC_OUT
+Vout out 0 AC 1
+
+* The crystal: a series RLC (the vibration) in parallel with C0 (its metal plates)
+Lm out a 19.8157m
+Cm a   b 0.02p
+Rm b  in 30
+C0 out in 5p
+
+* Everything between OSC_IN and ground, and between OSC_OUT and ground
+C1 in  0 {Cfit+Cstray}
+C2 out 0 {Cfit+Cstray}
+
+.ac lin 20001 7.98Meg 8.02Meg
+.end
