@@ -1,12 +1,3 @@
-#I'm new to rust so for referencing later: https://doc.rust-lang.org/cargo/reference/profiles.html
-
-# [Table]
-# key = {inline table}
-
-# A table is just a named section that Cargo knows what to do with. Everything underneath is a key which may 
-# be specified further with fields {which go in an inline table if there are multiple for one key}
-# Tables can have nested tables eg. [dependencies.embassy-time] is a table nested in [dependencies] 
-
 [package]
 name = "drone_firmware"
 version = "0.1.0"
@@ -14,64 +5,30 @@ edition = "2024"
 
 [[bin]]
 name = "drone_firmware"
-test = false
-bench = false
 path = "src/main.rs"
+test = false # this crate only runs on the drone. Tests live in ../flight_logic
+bench = false
 
 [dependencies]
-libm = "0.2"
+flight_logic = { path = "../flight_logic" }
 
-panic-halt = "0.2"
+# The processor core: SysTick, interrupt masking, `wfi`.
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
 
-# Cortex-M runtime and utilities
-cortex-m = { version = "0.7", features = ["inline-asm", "critical-section-single-core"] }
-cortex-m-rt = "0.7"
+# The code that runs before main(). `set-vtor` and `set-sp` matter because the USB bootloader
+# jumps straight to us without a reset, so we can't trust the state it leaves behind.
+cortex-m-rt = { version = "0.7", features = ["set-vtor", "set-sp"] }
 
-# Embassy core 
-embassy-executor = { version = "0.7", features = [
-    "arch-cortex-m",
-    "executor-thread",
-    "task-arena-size-4096",
-] }
-
-embassy-time = { version = "0.4", features = [
-    "tick-hz-32_768",
-] }
-
-embassy-sync = { version = "0.7" }
-
-embassy-stm32 = { version = "0.2", features = [
-    "unstable-pac",
-    "memory-x",
-    "exti",
-    "time-driver-tim2",
-    "stm32g473ce",
-] }
-
-# Embedded HAL traits
-embedded-hal = "1.0.0"
-embedded-hal-async = "1.0.0"
-embedded-hal-bus = { version = "0.2", features = ["async"] }
-embedded-io-async = "0.6.1"
-
-#don't need this but did play with it. embassy re-exports this anyway
-#stm32g4 = { version = "0.16.0", default-features = false, features = ["stm32g473"] }
-
-# Useful utilities
-heapless = { version = "0.8", default-features = false }  # No-alloc data structures (Vec, String, etc.)
-static_cell = "2"          # Static mutable cells for async Embassy tasks
-micromath = "2.0.0"        # Fast approximate math for embedded (sin, cos, sqrt, atan2)
-nb = "1.1.0"               # Non-blocking result type
-
-[profile.release]
-opt-level = 2 # This is like C++ -O1 optimisation flag 
-lto = "fat" # link-time optimisation, allows optimisation across crates rather than "optimise everything separately, then link"
-codegen-units = 1 # don't let the compiler split crates into chunks, force it to optimise everything together
-panic = "abort" # runtime errors just stop the programme instead of unwinding the stack 
-incremental = false # don't store metadata in the .elf (slows compile time but smaller binary)
+# Names and addresses for the chip's registers, and nothing more. The drivers are ours.
+stm32-metapac = { version = "16", features = ["stm32g473ce", "rt"] }
 
 [profile.dev]
-opt-level = 1 # This is like C++ -O1 optimisation flag 
-lto = "thin" # link-time optimisation, allows optimisation across crates rather than "optimise everything separately, then link"
-codegen-units = 1 # don't let the compiler split crates into chunks, force it to optimise everything together
-panic = "abort" # runtime errors just stop the programme instead of unwinding the stack 
+opt-level = 1
+panic = "abort"
+
+[profile.release]
+opt-level = 2
+lto = "fat"       # optimise across crates instead of one at a time
+codegen-units = 1
+panic = "abort"   # there is no operating system to unwind the stack for
+debug = true      # stays in the .elf on the PC and takes no space on the chip
